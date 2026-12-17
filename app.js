@@ -86,7 +86,7 @@ const sample={games:['Holiday Charades','Gift Wrap Relay','Christmas Trivia','Sn
 teams:['Reindeers','Snow Squad','Ginger Snaps','Penguins','The Elves','Polar Bears'].map((name,id)=>({name,id,scores:[...[[40,35,45],[35,40,30],[30,30,35],[25,25,30],[25,20,20],[15,20,15]][id],0,0,0]}))}
 let board=clone(sample),version=-1,draft,mode,editRound,base,saving=false,previous=null,timer
 const panel=$('#panel'),body=$('#body'),foot=$('#foot')
-$('#brand').innerHTML=trophy+'Christmas Cup'
+$('#brand').innerHTML=trophy+'Neha\'s Christmas Cup'
 
 $('#host').innerHTML=icon('settings')+'<span>Host controls</span>'
 $('#full').innerHTML=icon('full')
@@ -285,7 +285,7 @@ function accept(data){
  if(panel.open&&mode!=='detail'&&base!==version)conflict()
 }
 const hostPath=()=>location.hash==='#host'
-$('#loginBrand').innerHTML=trophy+'Christmas Cup'
+$('#loginBrand').innerHTML=trophy+'Neha\'s Christmas Cup'
 $('.hosts').innerHTML=mascot(1)+mascot(0)+mascot(2)
 function resetPassword(){
  $('#password').value=''
@@ -304,7 +304,7 @@ function updateRoute(){
  const locked=host&&!authenticated
  if((locked||!host)&&panel.open)panel.close()
  document.documentElement.classList.toggle('locked',locked)
- document.title=locked?'Host sign-in • Christmas Cup':'Christmas Cup • Live Leaderboard'
+ document.title=locked?'Host sign-in • Neha\'s Christmas Cup':'Neha\'s Christmas Cup • Live Leaderboard'
  $('#login').hidden=!locked
  $('#host').hidden=!host||!authenticated
  if(!host&&authenticated){logout();return}
