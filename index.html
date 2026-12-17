@@ -1,8 +1,8 @@
-<!doctype html><html lang="en"><head><script>if(location.hash==="#host")document.documentElement.classList.add("locked")</script>
+<!doctype html><html lang="en"><head><script>if(location.hash==="#host")document.documentElement.classList.add("hostMode","locked")</script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Neha's Christmas Cup • Live Leaderboard</title><link rel="stylesheet" href="./style.css?v=snow2"><style>
-html.locked body{display:block!important;height:auto!important}
-html.locked body>header,html.locked body>main,html.locked #toast{display:none!important}
+html.hostMode body{display:block!important;height:auto!important}
+html.hostMode body>header,html.hostMode body>main,html.hostMode #toast{display:none!important}
 #login{width:100%;min-height:100dvh;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:30px 16px 34px}
 #loginBrand{font-size:clamp(27px,4vw,39px);margin-bottom:clamp(18px,4vh,42px);text-shadow:0 3px 0 #03173a}
 .hosts{display:flex;align-items:flex-end;justify-content:center;margin:0 0 -10px;pointer-events:none}
@@ -20,8 +20,6 @@ html.locked body>header,html.locked body>main,html.locked #toast{display:none!im
 #login #enter{height:50px;color:#fff;background:#153d78;font-weight:900;font-size:17px;margin-top:4px}
 #login #enter:hover{background:#205398}
 #loginError{color:#a01931}
-.viewer{margin-top:26px;border-radius:22px;padding:9px 16px;font-size:15px;text-decoration:none;color:#fff;background:#081e45eb;border:1px solid #aacdff70}
-.viewer:hover{text-decoration:underline}
 @media(max-height:670px){#login{padding-block:15px}#loginBrand{font-size:24px;margin-bottom:12px}.hosts .face,.hosts .face:nth-child(2){width:62px}#loginForm{gap:12px;padding:18px 24px}}
 @media(max-height:490px){.hosts,#loginBrand{display:none}}
 
@@ -36,10 +34,42 @@ html.locked body>header,html.locked body>main,html.locked #toast{display:none!im
  #card:has(tr:nth-child(21)) .player span{display:block;white-space:nowrap}
 }
 @media(max-width:550px){header .brand{font-size:clamp(14px,4.25vw,21px);white-space:normal;text-wrap:balance;line-height:1.05}header nav{flex:none}#loginBrand{font-size:min(7vw,27px)}}
+
+#details{overflow:auto}
+#details button{width:38px;height:38px;background:#e7effa;border-radius:11px}
+#breakdown{padding:0 16px 12px}
+#panel{--pad:clamp(12px,4vw,22px);margin:auto;width:min(100%,560px);height:100vh;height:100dvh;background:#f7faff;color:#13294b;color-scheme:light;box-shadow:0 0 60px #03173a66}
+#form{height:100%;max-height:none;border-radius:0}
+#panel .panelhead{background:linear-gradient(115deg,#0c295b,#194b89);color:white;gap:10px;padding:calc(14px + env(safe-area-inset-top)) var(--pad) 14px;justify-content:flex-start}
+#hostCup{display:flex;width:40px;flex:none}
+#hostCup .cup{width:100%;height:auto}
+#panel .panelhead small{font-size:13px;color:#c3dfff}
+#heading{font-size:clamp(24px,7vw,29px);line-height:1.1}
+#panel button{touch-action:manipulation;min-height:44px}
+#panel .panelhead button{margin-left:auto;width:auto;padding:0 12px;background:#ffffff17;border:1px solid #ffffff4a;font-size:14px}
+#panel #notice:not(:empty){position:static;transform:none;text-align:center;width:100%;max-width:none;box-shadow:none;border-radius:0}
+#panel #tabs{flex:none;margin:14px var(--pad) 8px}
+#panel #body{min-height:0;flex:1;padding:0 var(--pad) 12px}
+#panel .gamepick button{padding:0}
+#panel .gamepick button:disabled{opacity:.42}
+#panel .edit,#panel .setup{padding:8px 0}
+#panel input{height:44px}
+#panel .step button,#panel .setup button{width:44px}
+#panel .step{gap:5px}
+#panel .step input{font-weight:900;font-size:18px}
+#panel .step [data-action=more]{background:#d4e8ff;color:#103f82}
+#panel #foot{flex:none;padding:12px var(--pad) calc(12px + env(safe-area-inset-bottom));box-shadow:0 -4px 14px #13345b09}
+#panel .actions button{min-height:50px;font-size:16px}
+#message{color:#097955;font-size:14px;text-align:center}
+#message:not(:empty){margin-bottom:9px}
+#message .error{margin:0 0 5px}
+#panel :focus-visible{outline:3px solid #4093eb;outline-offset:1px}
+@media(max-width:360px){#hostCup{display:none}#panel .step{gap:3px}#panel .actions button{font-size:14px}}
+@media(max-height:510px){#hostCup,#panel .panelhead small{display:none}#panel .panelhead{padding-block:4px}#panel #tabs{margin-block:4px}#panel #foot{padding-block:5px}#panel .actions button{min-height:40px}}
 </style></head>
 <body>
 <div id="world" aria-hidden="true"><div id="village"></div><div id="flakes"></div></div>
-<header><div class="brand" id="brand"></div><nav><button id="switch" title="Change view on this screen"></button><button hidden id="host" aria-label="Host controls" title="Host controls"></button><button id="full" title="Full screen" aria-label="Full screen"></button></nav></header>
+<header><div class="brand" id="brand"></div><nav><button id="switch" title="Change view on this screen"></button><button id="full" title="Full screen" aria-label="Full screen"></button></nav></header>
 <main>
 <h1></h1>
 <button id="status" title="View scores by game"></button>
@@ -48,10 +78,18 @@ html.locked body>header,html.locked body>main,html.locked #toast{display:none!im
 <div id="rows"></div>
 <div id="notice" role="status"></div>
 </main>
-<dialog id="panel" aria-labelledby="heading"><form id="form">
-<div class="panelhead"><h2 id="heading"></h2><button type="button" data-action="close" aria-label="Close"></button></div>
-<div id="tabs"></div><div id="body"></div><div id="foot"></div>
-</form></dialog><div id="toast" role="status"></div>
+<dialog id="details" aria-labelledby="detailsTitle">
+<div class="panelhead"><h2 id="detailsTitle">Scores by game</h2><button type="button" data-action="close" aria-label="Close"></button></div>
+<div id="breakdown"></div>
+</dialog>
+<section id="panel" hidden aria-labelledby="heading">
+<form id="form">
+<div class="panelhead"><div id="hostCup"></div><div><small>Neha's Christmas Cup</small><h2 id="heading">Host controls</h2></div><button type="button" data-action="logout">Sign out</button></div>
+<div id="tabs"></div>
+<div id="body"></div>
+<div id="foot"></div>
+</form>
+</section><div id="toast" role="status"></div>
 <section id="login" aria-labelledby="loginTitle" hidden>
 <div id="loginBrand" class="brand"></div>
 <div class="hosts" aria-hidden="true"></div>
@@ -62,6 +100,5 @@ html.locked body>header,html.locked body>main,html.locked #toast{display:none!im
 <p role="status" id="loginError"></p>
 <button type="submit" id="enter">Sign in</button>
 </form>
-<a class="viewer" href="./">View guest scoreboard</a>
 </section>
-<script src="./config.js?v=5609d73"></script><script src="./app.js?v=snow2"></script></body></html>
+<script src="./config.js?v=5609d73"></script><script src="./app.js?v=host1"></script></body></html>

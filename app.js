@@ -90,7 +90,7 @@ let board=clone(sample),version=-1,draft,mode,editRound,base,saving=false,previo
 const panel=$('#panel'),body=$('#body'),foot=$('#foot')
 $('#brand').innerHTML=trophy+'Neha\'s Christmas Cup'
 
-$('#host').innerHTML=icon('settings')+'<span>Host controls</span>'
+$('#hostCup').innerHTML=trophy
 $('#full').innerHTML=icon('full')
 $('[data-action=close]').innerHTML=icon('close')
 function toast(s){clearTimeout(timer);$('#toast').textContent=s;timer=setTimeout(()=>$('#toast').textContent='',3600)}
@@ -135,7 +135,7 @@ function showBoard(){
  $('h1').innerHTML=holly+(grid?'Scorecard':'Leaderboard')+holly
  const state=demo?'Demo':version===0?'Sample':board.finished?'Final':board.between?'Results':'Live'
  $('#status').innerHTML=`<span class="live ${state==='Live'?'':'done'}">${state.toUpperCase()}</span>${board.finished?'6 of 6 games complete':'Game '+(board.round+1)+' of 6<span class="game">'+esc(board.games[board.round])+'</span>'}${icon('down')}`
- if(panel.open&&mode==='detail')detail()
+ if($('#details').open)detail()
  $('#card').innerHTML=grid?scorecard():''
  if(grid){
   $('#podium').replaceChildren()
@@ -174,28 +174,25 @@ function celebrate(){
  }
 }
 function detail(){
- mode='detail';$('#heading').textContent='Scores by game';$('#tabs').innerHTML=''
- body.innerHTML='<table><thead><tr><th>Player</th>'+board.games.map((g,i)=>`<th class="${board.round===i?'current':''}">${i+1}</th>`).join('')+'<th>Total</th></tr></thead><tbody>'+ranked().map(t=>`<tr><th>${esc(t.name)}</th>${t.scores.map((n,i)=>`<td class="${board.round===i?'current':''}">${i<=board.round?n:'–'}</td>`).join('')}<td>${total(t)}</td></tr>`).join('')+'</tbody></table><h3>Game lineup</h3>'+board.games.map((g,i)=>`<p>${i+1}. ${esc(g)}${i===board.round&&!board.finished&&!board.between?' · Live':''}</p>`).join('')
- foot.innerHTML=''
+ $('#breakdown').innerHTML='<table><thead><tr><th>Player</th>'+board.games.map((g,i)=>`<th class="${board.round===i?'current':''}">${i+1}</th>`).join('')+'<th>Total</th></tr></thead><tbody>'+ranked().map(t=>`<tr><th>${esc(t.name)}</th>${t.scores.map((n,i)=>`<td class="${board.round===i?'current':''}">${i<=board.round?n:'–'}</td>`).join('')}<td>${total(t)}</td></tr>`).join('')+'</tbody></table><h3>Game lineup</h3>'+board.games.map((g,i)=>`<p>${i+1}. ${esc(g)}${i===board.round&&!board.finished&&!board.between?' · Live':''}</p>`).join('')
 }
-$('#status').onclick=()=>{detail();panel.showModal()}
+$('#status').onclick=()=>{detail();$('#details').showModal()}
+$('[data-action=close]').onclick=()=>$('#details').close()
 const btn=(act,text,cls='',attrs='')=>`<button type="button" data-action="${act}" class="${cls}" ${attrs}>${text}</button>`
 function openHost(){
  if(!authenticated||!hostPath())return
  draft=clone(board);base=version;editRound=board.round;mode='scores'
- hostPanel();if(!panel.open)panel.showModal()
+ hostPanel();body.scrollTop=0
 }
 
 function hostPanel(){
- $('#heading').textContent='Host controls'
- $('#tabs').innerHTML=btn('scores','Scores',mode==='scores'?'active':'')+btn('setup','Party setup',mode==='setup'?'active':'')
+ $('#tabs').innerHTML=btn('scores','Enter points',mode==='scores'?'active':'')+btn('setup','Party setup',mode==='setup'?'active':'')
  if(mode==='scores'){
- body.innerHTML=(base===0?'<p>Sample scores are showing. Use Party setup to start at zero.</p>':'')+'<div class="gamepick">'+draft.games.map((g,i)=>btn('game',i+1,i===editRound?'selected':'',`data-i="${i}" aria-label="Game ${i+1}: ${esc(g)}" ${i>draft.round?'disabled':''}`)).join('')+'</div><h3>'+esc(draft.games[editRound])+'</h3><p>'+(editRound!==draft.round?'Edit points for this game only.':draft.finished?'Edit the final scores or reopen Game 6.':draft.between?'Start the next game to return to the scorecard.':draft.round===5?'Finish the party to reveal the final podium.':'Save points during play. End the game to reveal the podium.')+'</p>'+draft.teams.map((t,i)=>`<div class="edit">${mascot(t.id)}<span>${esc(t.name)}</span><div class="step">${btn('less',icon('minus'),'','data-i="'+i+'" aria-label="Subtract a point from '+esc(t.name)+'"')}<input type="number" inputmode="numeric" min="0" max="9999" required step="1" data-score="${i}" value="${t.scores[editRound]}" aria-label="${esc(t.name)} points">${btn('more',icon('plus'),'','data-i="'+i+'" aria-label="Add a point to '+esc(t.name)+'"')}</div></div>`).join('')+(previous?btn('undo','Undo last save','subtle'):'')
+ body.innerHTML=(base===0?'<p>Sample scores are showing. Use Party setup to start at zero.</p>':'')+'<div class="gamepick">'+draft.games.map((g,i)=>btn('game',i+1,i===editRound?'selected':'',`data-i="${i}" aria-label="Game ${i+1}: ${esc(g)}" ${i>draft.round?'disabled':''}`)).join('')+'</div><h3>Game '+(editRound+1)+' · '+esc(draft.games[editRound])+'</h3><p>'+(editRound!==draft.round?'Edit points for this game only.':draft.finished?'Edit the final scores or reopen Game 6.':draft.between?'Game over. Start the next game when everyone is ready.':draft.round===5?'Finish the party to show the final results on TV.':'Save points during play. End the game to show results on TV.')+'</p>'+draft.teams.map((t,i)=>`<div class="edit">${mascot(t.id)}<span>${esc(t.name)}</span><div class="step">${btn('less',icon('minus'),'','data-i="'+i+'" aria-label="Subtract a point from '+esc(t.name)+'"')}<input type="number" inputmode="numeric" min="0" max="9999" required step="1" data-score="${i}" value="${t.scores[editRound]}" aria-label="${esc(t.name)} points">${btn('more',icon('plus'),'','data-i="'+i+'" aria-label="Add a point to '+esc(t.name)+'"')}</div></div>`).join('')+(previous?btn('undo','Undo last save','subtle'):'')
  }else{
  body.innerHTML='<h3>Players <small class="playerCount">'+draft.teams.length+' / '+maxPlayers+'</small></h3>'+draft.teams.map((t,i)=>`<div class="setup">${mascot(t.id)}<input required maxlength="20" value="${esc(t.name)}" data-name="${i}" aria-label="Player ${i+1}">${btn('remove',icon('minus'),'danger',`data-i="${i}" aria-label="Remove player ${i+1}" ${draft.teams.length<3?'disabled':''}`)}</div>`).join('')+(draft.teams.length<maxPlayers?btn('add',icon('plus')+'Add player','subtle'):'')+'<h3>Six games</h3>'+draft.games.map((g,i)=>`<label class="setup">${i+1}<input maxlength="32" required data-label="${i}" value="${esc(g)}" aria-label="Game ${i+1} name"></label>`).join('')
  }
  foot.innerHTML='<div id="message" role="status"></div><div class="actions">'+(mode==='setup'?btn('reset','Start at zero','danger')+btn('save','Save setup','primary'):btn('save','Save scores','primary')+(draft.finished?btn('reopen','Reopen final'):editRound===draft.round?(draft.between?btn('advance','Start game '+(draft.round+2),'finish'):btn('end',draft.round===5?'Finish party':'End game','finish')):''))+'</div>'
- if(authenticated)body.insertAdjacentHTML('beforeend',btn('logout','Sign out','subtle'))
  if(base!==version)conflict()
 }
 function conflict(){
@@ -208,23 +205,24 @@ function validDraft(){
  if(new Set(draft.teams.map(t=>t.name.trim().toLowerCase())).size!==draft.teams.length){message('Give each player a different name.');return false}
  return true
 }
+function clearSaved(){if($('#message .saved'))$('#message').textContent=''}
 panel.oninput=e=>{
+ clearSaved()
  const el=e.target,d=el.dataset
  if(d.score!=null)draft.teams[d.score].scores[editRound]=Number(el.value)
  if(d.name!=null)draft.teams[d.name].name=el.value
  if(d.label!=null)draft.games[d.label]=el.value
 }
 panel.onfocusin=e=>{if(e.target.dataset.score!=null)e.target.select()}
-panel.oncancel=e=>{if(saving)e.preventDefault()}
 $('#form').onsubmit=e=>e.preventDefault()
 panel.onclick=e=>{
- if(saving)return
+ if(saving||!authenticated||!hostPath())return
  const b=e.target.closest('[data-action]');if(!b)return
  const {action:a,i}=b.dataset
- if(a==='close'){panel.close();return}
  if(a==='reload'){openHost();return}
  if(a==='logout'){logout();return}
  if(a==='less'||a==='more'){
+ clearSaved()
  const el=$('[data-score="'+i+'"]')
  el.value=draft.teams[i].scores[editRound]=Math.max(0,Math.min(9999,Math.round(+el.value)+(a==='less'?-1:1)));return
  }
@@ -245,7 +243,7 @@ panel.onclick=e=>{
  }
  return
  }
- if(a==='undo'){save(clone(previous),true);return}
+ if(a==='undo'){save(clone(previous),a);return}
  if(!validDraft())return
  if(a==='setup'||a==='scores'||a==='game'){
  if(a==='game')editRound=+i;else mode=a
@@ -260,7 +258,7 @@ panel.onclick=e=>{
  if(a==='end'){next.finished=next.round===5;next.between=!next.finished}
  if(a==='advance'){next.round++;next.between=false}
  if(a==='reopen')next.finished=false
- save(next)
+ save(next,a)
 }
 function valid(b){
  const label=(x,max)=>typeof x==='string'&&x.trim()&&x.length<=max
@@ -281,10 +279,12 @@ function accept(data){
  if(data.version<=version)return
  const win=version>=0&&data.board.finished&&!board.finished
  board=data.board;version=data.version;previous=null;
- if(hostPath()&&!authenticated)return
+ if(hostPath()){
+  if(authenticated&&base!==version)conflict()
+  return
+ }
  render()
  if(win)celebrate()
- if(panel.open&&mode!=='detail'&&base!==version)conflict()
 }
 const hostPath=()=>location.hash==='#host'
 $('#loginBrand').innerHTML=trophy+'Neha\'s Christmas Cup'
@@ -304,26 +304,29 @@ $('#reveal').onclick=()=>{
 function updateRoute(){
  const host=hostPath()
  const locked=host&&!authenticated
- if((locked||!host)&&panel.open)panel.close()
+ if(host&&$('#details').open)$('#details').close()
+ document.documentElement.classList.toggle('hostMode',host)
  document.documentElement.classList.toggle('locked',locked)
- document.title=locked?'Host sign-in • Neha\'s Christmas Cup':'Neha\'s Christmas Cup • Live Leaderboard'
+ document.title=host?(locked?'Host sign-in':'Host controls')+" • Neha's Christmas Cup":"Neha's Christmas Cup • Live Leaderboard"
+ panel.hidden=!host||locked
+ if(host)$('#tabs').before(notice)
+ else $('main').append(notice)
  $('#login').hidden=!locked
- $('#host').hidden=!host||!authenticated
  if(!host&&authenticated){logout();return}
  if(!host){resetPassword();$('#loginError').textContent=''}
- if(!locked&&version>=0)render()
+ if(!host&&version>=0)render()
 }
 window.addEventListener('hashchange',updateRoute)
 async function logout(){
  authenticated=false
- panel.close()
+ draft=null;previous=null
+ body.innerHTML=foot.innerHTML=$('#tabs').innerHTML=''
  resetPassword()
  $('#email').value=''
  $('#loginError').textContent=''
  updateRoute()
  if(signOutHost)await signOutHost()
 }
-$('#host').onclick=()=>{if(authenticated&&hostPath())openHost()}
 $('#loginForm').onsubmit=async e=>{
  e.preventDefault()
  if(!hostPath()||authenticated||e.currentTarget.inert)return
@@ -349,7 +352,8 @@ $('#loginForm').onsubmit=async e=>{
  msg.textContent=err.code==='auth/too-many-requests'?'Too many attempts. Try again later.':err.code==='auth/network-request-failed'?'Check your connection and try again.':'Sign-in failed. Check your email and password.'
  }finally{form.inert=false;$('#enter').textContent='Sign in';resetPassword()}
 }
-async function save(next,undo=false){
+async function save(next,action){
+ if(!hostPath()||!authenticated)return
  if(base!==version){conflict();return}
  if(!valid(next)){message('Check your names and scores.');return}
  if(!online||version<0||(!demo&&!authenticated)){message('Check your connection and sign in again.');return}
@@ -358,9 +362,17 @@ async function save(next,undo=false){
  try{
  const data={version:expected+1,board:next}
  if(!demo&&!(await storeBoard(data,expected))){conflict();return}
- const win=next.finished&&!board.finished
- previous=undo?null:board;board=next;version=data.version;panel.close();render();if(win)celebrate()
- toast(undo?'Last save undone':win?'Final scores are in!':demo?'Preview updated on this screen':'Scoreboard updated')
+ previous=action==='undo'?null:board
+ board=next;version=data.version
+ if(!hostPath()){render();return}
+ if(!authenticated)return
+ if(action==='save'){
+  const scroll=body.scrollTop
+  draft=clone(board);base=version
+  hostPanel();body.scrollTop=scroll
+ }else openHost()
+ const feedback={undo:'Last save undone',confirm:'Game 1 started',end:board.finished?'Party finished':'Game ended',advance:'Game '+(board.round+1)+' started',reopen:'Final game reopened'}
+ $('#message').innerHTML='<span class="saved">'+(feedback[action]||(mode==='setup'?'Setup saved':'Scores saved'))+'</span>'
  }catch{message('Save failed. Check your connection and the host UID in the database rules.')}
  finally{
  saving=false;$('#form').inert=false
