@@ -5,8 +5,10 @@ body{margin:0;background:#081939;color:white;font:800 1rem Nunito,sans-serif;min
 #world,#village,#flakes{position:fixed;inset:0;overflow:hidden;pointer-events:none}
 #world{z-index:-1;background:radial-gradient(ellipse at 50% 70%,#4f8ad4aa,transparent 59%),linear-gradient(#071637,#112f64 42%,#3060a5 64%,#699fdd)}
 #village{max-height:100%;width:100%;top:auto;height:min(100svh,81vw)}
-#flakes i{position:absolute;background:white;border-radius:100%;animation:drift 9s ease-in-out infinite alternate}
-@keyframes drift{to{transform:translate(7px,17px)}}
+#flakes i{position:absolute;background:white;border-radius:100%;animation:snowfall var(--fall,16s) linear infinite,sway var(--wind,3s) ease-in-out infinite alternate}
+@media(prefers-reduced-motion:no-preference){#flakes i{top:-8px!important}}
+@keyframes snowfall{to{transform:translateY(calc(100vh + 16px))}}
+@keyframes sway{from{translate:calc(-1 * var(--sway,20px)) 0}to{translate:var(--sway,20px) 0}}
 button,input{font:inherit;color:inherit;min-width:0}
 button{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:9px;background:none;border:0;padding:0;transition:background .16s,transform .16s}
 button:active{transform:scale(.965)}

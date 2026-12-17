@@ -73,7 +73,9 @@ function landscape(){
  document.querySelector('#village').innerHTML=art
  document.querySelector('#flakes').innerHTML=many(260,i=>{
  const r=1+random()**3*4
- return `<i style="left:${random()*100}%;top:${random()*100}%;width:${r}px;height:${r}px;opacity:${.18+random()*.74};animation-delay:-${random()*9}s"></i>`
+ const fall=21-2.8*r+random()*6
+ const sway=10+random()*27
+ return `<i style="left:${random()*100}%;top:${random()*100}%;width:${r}px;height:${r}px;opacity:${.18+random()*.74};--fall:${fall}s;--sway:${sway}px;--wind:${2+random()*3}s;animation-delay:-${random()*fall}s,-${random()*10}s"></i>`
  })
 }
 landscape()
