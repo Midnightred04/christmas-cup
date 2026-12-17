@@ -177,6 +177,7 @@ function detail(){
 $('#status').onclick=()=>{detail();panel.showModal()}
 const btn=(act,text,cls='',attrs='')=>`<button type="button" data-action="${act}" class="${cls}" ${attrs}>${text}</button>`
 function openHost(){
+ if(!authenticated||!hostPath())return
  draft=clone(board);base=version;editRound=board.round;mode='scores'
  hostPanel();if(!panel.open)panel.showModal()
 }
@@ -268,46 +269,75 @@ function accept(data){
  if(!Number.isSafeInteger(data.version)||!valid(data.board)){notice.textContent='Invalid scoreboard data. Contact the host.';return}
  if(data.version<=version)return
  const win=version>=0&&data.board.finished&&!board.finished
- board=data.board;version=data.version;previous=null;render()
+ board=data.board;version=data.version;previous=null;
+ if(hostPath()&&!authenticated)return
+ render()
  if(win)celebrate()
  if(panel.open&&mode!=='detail'&&base!==version)conflict()
 }
+const hostPath=()=>location.hash==='#host'
+$('#loginBrand').innerHTML=trophy+'Christmas Cup'
+$('.hosts').innerHTML=mascot(1)+mascot(0)+mascot(2)
+function resetPassword(){
+ $('#password').value=''
+ $('#password').type='password'
+ $('#reveal').textContent='Show'
+ $('#reveal').setAttribute('aria-label','Show password')
+}
+$('#reveal').onclick=()=>{
+ const show=$('#password').type==='password'
+ $('#password').type=show?'text':'password'
+ $('#reveal').textContent=show?'Hide':'Show'
+ $('#reveal').setAttribute('aria-label',show?'Hide password':'Show password')
+}
 function updateRoute(){
- const host=location.hash==='#host'
- $('#host').hidden=!host&&!demo
- if(!host&&!demo&&panel.open&&mode!=='detail')panel.close()
- if(!host&&$('#login').open)$('#login').close()
- if(!host&&authenticated)logout()
+ const host=hostPath()
+ const locked=host&&!authenticated
+ if((locked||!host)&&panel.open)panel.close()
+ document.documentElement.classList.toggle('locked',locked)
+ document.title=locked?'Host sign-in • Christmas Cup':'Christmas Cup • Live Leaderboard'
+ $('#login').hidden=!locked
+ $('#host').hidden=!host||!authenticated
+ if(!host&&authenticated){logout();return}
+ if(!host){resetPassword();$('#loginError').textContent=''}
+ if(!locked&&version>=0)render()
 }
 window.addEventListener('hashchange',updateRoute)
 async function logout(){
  authenticated=false
  panel.close()
- if(signOutHost)await signOutHost()
- toast('Signed out')
-}
-$('#host').onclick=()=>{
- if(demo||authenticated){openHost();return}
- if(!signInHost||!online||version<0){toast('Waiting for a connection');return}
+ resetPassword()
+ $('#email').value=''
  $('#loginError').textContent=''
- $('#login').showModal()
+ updateRoute()
+ if(signOutHost)await signOutHost()
 }
-$('#cancelLogin').onclick=()=>$('#login').close()
+$('#host').onclick=()=>{if(authenticated&&hostPath())openHost()}
 $('#loginForm').onsubmit=async e=>{
  e.preventDefault()
- const form=e.currentTarget
+ if(!hostPath()||authenticated||e.currentTarget.inert)return
+ const form=e.currentTarget,msg=$('#loginError')
+ if(!signInHost||!online||version<0){msg.textContent=notice.textContent||'Waiting for a connection. Please try again.';return}
  form.inert=true
- $('#loginError').textContent='Signing in…'
+ $('#enter').textContent='Signing in…'
+ msg.textContent=''
  try{
- await signInHost($('#email').value.trim(),$('#password').value)
- if(!$('#login').open||location.hash!=='#host'){await signOutHost();return}
+ const result=await signInHost($('#email').value.trim(),$('#password').value)
+ // Limit the host interface to the configured host. Database rules enforce writes.
+ const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(result.user.uid))
+ const id=Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('')
+ if(!hostPath()||id!=='2fdd4a2fc4941a7399feb80d761089f6caa1b203d4439f8abc2d88023e3bb7bf'){
+  await signOutHost()
+  if(hostPath())msg.textContent='This account does not have host access.'
+  return
+ }
  authenticated=true
- $('#login').close()
+ updateRoute()
  openHost()
- }catch{$('#loginError').textContent='Sign-in failed. Check your email, password and connection.'}
- finally{form.inert=false;$('#password').value=''}
+ }catch(err){
+ msg.textContent=err.code==='auth/too-many-requests'?'Too many attempts. Try again later.':err.code==='auth/network-request-failed'?'Check your connection and try again.':'Sign-in failed. Check your email and password.'
+ }finally{form.inert=false;$('#enter').textContent='Sign in';resetPassword()}
 }
-$('#login').onclose=()=>{$('#password').value=''}
 async function save(next,undo=false){
  if(base!==version){conflict();return}
  if(!valid(next)){message('Check your names and scores.');return}

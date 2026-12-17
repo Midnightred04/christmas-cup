@@ -1,6 +1,30 @@
-<!doctype html><html lang="en"><head>
+<!doctype html><html lang="en"><head><script>if(location.hash==="#host")document.documentElement.classList.add("locked")</script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Christmas Cup • Live Leaderboard</title><link rel="stylesheet" href="./style.css?v=86dbf979"></head>
+<title>Christmas Cup • Live Leaderboard</title><link rel="stylesheet" href="./style.css?v=86dbf979"><style>
+html.locked body{display:block!important;height:auto!important}
+html.locked body>header,html.locked body>main,html.locked #toast{display:none!important}
+#login{width:100%;min-height:100dvh;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:30px 16px 34px}
+#loginBrand{font-size:clamp(27px,4vw,39px);margin-bottom:clamp(18px,4vh,42px);text-shadow:0 3px 0 #03173a}
+.hosts{display:flex;align-items:flex-end;justify-content:center;margin:0 0 -10px;pointer-events:none}
+.hosts .face{width:clamp(68px,18vw,94px);filter:drop-shadow(0 3px 5px #03173a55)}
+.hosts .face:nth-child(2){width:clamp(86px,22vw,117px)}
+#loginForm{position:relative;background:#f7fbff;color:#102e59;max-height:none;width:min(100%,406px);border:2px solid #fff;box-shadow:0 6px 0 #a9d6fc,0 20px 60px #04163d59;padding:clamp(22px,6vw,32px);gap:18px}
+#loginTitle{text-align:center;font:400 34px Lilita;margin:0 0 2px}
+#login label{font:900 15px Nunito}
+#login input{color-scheme:light;display:block;height:48px;border-radius:12px;padding:0 13px;font-weight:700;background:white}
+#login input::placeholder{color:#637797;font-weight:600}
+#login input:focus-visible,#login button:focus-visible{outline-color:#3782c8}
+.passBox{display:block;position:relative}
+#login #password{padding-right:70px}
+#login #reveal{position:absolute;right:4px;top:4px;height:40px;background:transparent;color:#214d86;font-size:14px}
+#login #enter{height:50px;color:#fff;background:#153d78;font-weight:900;font-size:17px;margin-top:4px}
+#login #enter:hover{background:#205398}
+#loginError{color:#a01931}
+.viewer{margin-top:26px;border-radius:22px;padding:9px 16px;font-size:15px;text-decoration:none;color:#fff;background:#081e45eb;border:1px solid #aacdff70}
+.viewer:hover{text-decoration:underline}
+@media(max-height:670px){#login{padding-block:15px}#loginBrand{font-size:24px;margin-bottom:12px}.hosts .face,.hosts .face:nth-child(2){width:62px}#loginForm{gap:12px;padding:18px 24px}}
+@media(max-height:490px){.hosts,#loginBrand{display:none}}
+</style></head>
 <body>
 <div id="world" aria-hidden="true"><div id="village"></div><div id="flakes"></div></div>
 <header><div class="brand" id="brand"></div><nav><button id="switch" title="Change view on this screen"></button><button hidden id="host" aria-label="Host controls" title="Host controls"></button><button id="full" title="Full screen" aria-label="Full screen"></button></nav></header>
@@ -16,10 +40,16 @@
 <div class="panelhead"><h2 id="heading"></h2><button type="button" data-action="close" aria-label="Close"></button></div>
 <div id="tabs"></div><div id="body"></div><div id="foot"></div>
 </form></dialog><div id="toast" role="status"></div>
-<dialog id="login" aria-labelledby="loginTitle"><form id="loginForm">
+<section id="login" aria-labelledby="loginTitle" hidden>
+<div id="loginBrand" class="brand"></div>
+<div class="hosts" aria-hidden="true"></div>
+<form id="loginForm">
 <h2 id="loginTitle">Host sign-in</h2>
-<label>Email<input type="email" id="email" autocomplete="username" required></label>
-<label>Password<input type="password" id="password" autocomplete="current-password" required></label>
-<p role="status" id="loginError"></p><div class="actions"><button type="button" id="cancelLogin">Cancel</button><button type="submit">Sign in</button></div>
-</form></dialog>
-<script src="./config.js?v=5609d73"></script><script src="./app.js"></script></body></html>
+<label>Email address<input type="email" id="email" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="you@example.com" required></label>
+<label>Password<span class="passBox"><input type="password" id="password" autocomplete="current-password" placeholder="Enter your password" required><button id="reveal" type="button" aria-label="Show password">Show</button></span></label>
+<p role="status" id="loginError"></p>
+<button type="submit" id="enter">Sign in</button>
+</form>
+<a class="viewer" href="./">View guest scoreboard</a>
+</section>
+<script src="./config.js?v=5609d73"></script><script src="./app.js?v=hostlogin1"></script></body></html>
