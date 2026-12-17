@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Christmas Cup • Live Leaderboard</title><link rel="stylesheet" href="./style.css"></head>
+<body>
+<div id="world" aria-hidden="true"><div id="village"></div><div id="flakes"></div></div>
+<header><div class="brand" id="brand"></div><nav><button id="switch" title="Change view on this screen"></button><button hidden id="host" aria-label="Host controls" title="Host controls"></button><button id="full" title="Full screen" aria-label="Full screen"></button></nav></header>
+<main>
+<h1></h1>
+<button id="status" title="View scores by game"></button>
+<div id="card"></div>
+<div id="podium"></div>
+<div id="rows"></div>
+<div id="notice" role="status"></div>
+</main>
+<dialog id="panel" aria-labelledby="heading"><form id="form">
+<div class="panelhead"><h2 id="heading"></h2><button type="button" data-action="close" aria-label="Close"></button></div>
+<div id="tabs"></div><div id="body"></div><div id="foot"></div>
+</form></dialog><div id="toast" role="status"></div>
+<dialog id="login" aria-labelledby="loginTitle"><form id="loginForm">
+<h2 id="loginTitle">Host sign-in</h2>
+<label>Email<input type="email" id="email" autocomplete="username" required></label>
+<label>Password<input type="password" id="password" autocomplete="current-password" required></label>
+<p role="status" id="loginError"></p><div class="actions"><button type="button" id="cancelLogin">Cancel</button><button type="submit">Sign in</button></div>
+</form></dialog>
+<script src="./config.js"></script><script src="./app.js"></script></body></html>
