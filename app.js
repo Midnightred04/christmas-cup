@@ -80,6 +80,8 @@ landscape()
 
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)]
 const clone=structuredClone, esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+// The Firebase field stays "teams" for compatibility with saved player scores.
+const maxPlayers=30
 const sample={games:['Holiday Charades','Gift Wrap Relay','Christmas Trivia','Snowball Toss','Name That Carol','Candy Cane Race'],round:2,finished:false,
 teams:['Reindeers','Snow Squad','Ginger Snaps','Penguins','The Elves','Polar Bears'].map((name,id)=>({name,id,scores:[...[[40,35,45],[35,40,30],[30,30,35],[25,25,30],[25,20,20],[15,20,15]][id],0,0,0]}))}
 let board=clone(sample),version=-1,draft,mode,editRound,base,saving=false,previous=null,timer
@@ -171,7 +173,7 @@ function celebrate(){
 }
 function detail(){
  mode='detail';$('#heading').textContent='Scores by game';$('#tabs').innerHTML=''
- body.innerHTML='<table><thead><tr><th>Team</th>'+board.games.map((g,i)=>`<th class="${board.round===i?'current':''}">${i+1}</th>`).join('')+'<th>Total</th></tr></thead><tbody>'+ranked().map(t=>`<tr><th>${esc(t.name)}</th>${t.scores.map((n,i)=>`<td class="${board.round===i?'current':''}">${i<=board.round?n:'–'}</td>`).join('')}<td>${total(t)}</td></tr>`).join('')+'</tbody></table><h3>Game lineup</h3>'+board.games.map((g,i)=>`<p>${i+1}. ${esc(g)}${i===board.round&&!board.finished&&!board.between?' · Live':''}</p>`).join('')
+ body.innerHTML='<table><thead><tr><th>Player</th>'+board.games.map((g,i)=>`<th class="${board.round===i?'current':''}">${i+1}</th>`).join('')+'<th>Total</th></tr></thead><tbody>'+ranked().map(t=>`<tr><th>${esc(t.name)}</th>${t.scores.map((n,i)=>`<td class="${board.round===i?'current':''}">${i<=board.round?n:'–'}</td>`).join('')}<td>${total(t)}</td></tr>`).join('')+'</tbody></table><h3>Game lineup</h3>'+board.games.map((g,i)=>`<p>${i+1}. ${esc(g)}${i===board.round&&!board.finished&&!board.between?' · Live':''}</p>`).join('')
  foot.innerHTML=''
 }
 $('#status').onclick=()=>{detail();panel.showModal()}
@@ -188,7 +190,7 @@ function hostPanel(){
  if(mode==='scores'){
  body.innerHTML=(base===0?'<p>Sample scores are showing. Use Party setup to start at zero.</p>':'')+'<div class="gamepick">'+draft.games.map((g,i)=>btn('game',i+1,i===editRound?'selected':'',`data-i="${i}" aria-label="Game ${i+1}: ${esc(g)}" ${i>draft.round?'disabled':''}`)).join('')+'</div><h3>'+esc(draft.games[editRound])+'</h3><p>'+(editRound!==draft.round?'Edit points for this game only.':draft.finished?'Edit the final scores or reopen Game 6.':draft.between?'Start the next game to return to the scorecard.':draft.round===5?'Finish the party to reveal the final podium.':'Save points during play. End the game to reveal the podium.')+'</p>'+draft.teams.map((t,i)=>`<div class="edit">${mascot(t.id)}<span>${esc(t.name)}</span><div class="step">${btn('less',icon('minus'),'','data-i="'+i+'" aria-label="Subtract a point from '+esc(t.name)+'"')}<input type="number" inputmode="numeric" min="0" max="9999" required step="1" data-score="${i}" value="${t.scores[editRound]}" aria-label="${esc(t.name)} points">${btn('more',icon('plus'),'','data-i="'+i+'" aria-label="Add a point to '+esc(t.name)+'"')}</div></div>`).join('')+(previous?btn('undo','Undo last save','subtle'):'')
  }else{
- body.innerHTML='<h3>Teams or players</h3>'+draft.teams.map((t,i)=>`<div class="setup">${mascot(t.id)}<input required maxlength="20" value="${esc(t.name)}" data-name="${i}" aria-label="Team ${i+1}">${btn('remove',icon('minus'),'danger',`data-i="${i}" aria-label="Remove team ${i+1}" ${draft.teams.length<3?'disabled':''}`)}</div>`).join('')+(draft.teams.length<20?btn('add',icon('plus')+'Add team','subtle'):'')+'<h3>Six games</h3>'+draft.games.map((g,i)=>`<label class="setup">${i+1}<input maxlength="32" required data-label="${i}" value="${esc(g)}" aria-label="Game ${i+1} name"></label>`).join('')
+ body.innerHTML='<h3>Players <small class="playerCount">'+draft.teams.length+' / '+maxPlayers+'</small></h3>'+draft.teams.map((t,i)=>`<div class="setup">${mascot(t.id)}<input required maxlength="20" value="${esc(t.name)}" data-name="${i}" aria-label="Player ${i+1}">${btn('remove',icon('minus'),'danger',`data-i="${i}" aria-label="Remove player ${i+1}" ${draft.teams.length<3?'disabled':''}`)}</div>`).join('')+(draft.teams.length<maxPlayers?btn('add',icon('plus')+'Add player','subtle'):'')+'<h3>Six games</h3>'+draft.games.map((g,i)=>`<label class="setup">${i+1}<input maxlength="32" required data-label="${i}" value="${esc(g)}" aria-label="Game ${i+1} name"></label>`).join('')
  }
  foot.innerHTML='<div id="message" role="status"></div><div class="actions">'+(mode==='setup'?btn('reset','Start at zero','danger')+btn('save','Save setup','primary'):btn('save','Save scores','primary')+(draft.finished?btn('reopen','Reopen final'):editRound===draft.round?(draft.between?btn('advance','Start game '+(draft.round+2),'finish'):btn('end',draft.round===5?'Finish party':'End game','finish')):''))+'</div>'
  if(authenticated)body.insertAdjacentHTML('beforeend',btn('logout','Sign out','subtle'))
@@ -200,8 +202,8 @@ function conflict(){
 function message(s){$('#message').innerHTML='<p class="error">'+esc(s)+'</p>'}
 function validDraft(){
  if(!$('#form').reportValidity())return false
- if(draft.teams.some(t=>!t.name.trim())||draft.games.some(g=>!g.trim())){message('Give every team and game a name.');return false}
- if(new Set(draft.teams.map(t=>t.name.trim().toLowerCase())).size!==draft.teams.length){message('Give each team a different name.');return false}
+ if(draft.teams.some(t=>!t.name.trim())||draft.games.some(g=>!g.trim())){message('Give every player and game a name.');return false}
+ if(new Set(draft.teams.map(t=>t.name.trim().toLowerCase())).size!==draft.teams.length){message('Give each player a different name.');return false}
  return true
 }
 panel.oninput=e=>{
@@ -227,11 +229,18 @@ panel.onclick=e=>{
  if(a==='add'||a==='remove'){
  const scroll=body.scrollTop
  if(a==='add'){
+ if(draft.teams.length>=maxPlayers)return
  const id=Math.max(...draft.teams.map(t=>t.id))+1
- draft.teams.push({id,name:'Team '+(id+1),scores:Array(6).fill(0)})
+ let number=draft.teams.length+1
+ while(draft.teams.some(t=>t.name.trim().toLowerCase()==='player '+number))number++
+ draft.teams.push({id,name:'Player '+number,scores:Array(6).fill(0)})
  }else draft.teams.splice(+i,1)
  hostPanel();body.scrollTop=scroll
- if(a==='add')$$('[data-name]').at(-1).select()
+ if(a==='add'){
+ const added=$$('[data-name]').at(-1)
+ added.focus()
+ added.select?.()
+ }
  return
  }
  if(a==='undo'){save(clone(previous),true);return}
@@ -256,7 +265,7 @@ function valid(b){
  const six=x=>Array.isArray(x)&&x.length===6
  return b&&Number.isInteger(b.round)&&b.round>=0&&b.round<6&&typeof b.finished==='boolean'&&(!b.finished||b.round===5)
  &&(b.between===undefined||typeof b.between==='boolean')&&(!b.between||b.round<5)
- &&six(b.games)&&b.games.every(g=>label(g,32))&&Array.isArray(b.teams)&&b.teams.length>=2&&b.teams.length<=20
+ &&six(b.games)&&b.games.every(g=>label(g,32))&&Array.isArray(b.teams)&&b.teams.length>=2&&b.teams.length<=maxPlayers
  &&b.teams.every(t=>t&&Number.isInteger(t.id)&&t.id>=0&&t.id<1000000&&label(t.name,20)&&six(t.scores)&&t.scores.every(n=>Number.isInteger(n)&&n>=0&&n<=9999))
  &&new Set(b.teams.map(t=>t.id)).size===b.teams.length
 }

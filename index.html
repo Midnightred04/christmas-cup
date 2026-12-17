@@ -24,6 +24,17 @@ html.locked body>header,html.locked body>main,html.locked #toast{display:none!im
 .viewer:hover{text-decoration:underline}
 @media(max-height:670px){#login{padding-block:15px}#loginBrand{font-size:24px;margin-bottom:12px}.hosts .face,.hosts .face:nth-child(2){width:62px}#loginForm{gap:12px;padding:18px 24px}}
 @media(max-height:490px){.hosts,#loginBrand{display:none}}
+
+.playerCount{float:right;color:#486180;font-size:15px}
+@media(min-width:761px){
+ #card:has(tr:nth-child(21)) tbody tr{--num:min(77cqh,3.2vw)}
+ #card:has(tr:nth-child(21)) .player{font-size:min(68cqh,1.85vw)}
+ #card:has(tr:nth-child(21)) tbody td.sum{font-size:min(81cqh,3.4vw)}
+}
+@media(max-width:760px){
+ #card:has(tr:nth-child(21)) .player{font-size:min(64cqh,3.25vw)}
+ #card:has(tr:nth-child(21)) .player span{display:block;white-space:nowrap}
+}
 </style></head>
 <body>
 <div id="world" aria-hidden="true"><div id="village"></div><div id="flakes"></div></div>
@@ -52,4 +63,4 @@ html.locked body>header,html.locked body>main,html.locked #toast{display:none!im
 </form>
 <a class="viewer" href="./">View guest scoreboard</a>
 </section>
-<script src="./config.js?v=5609d73"></script><script src="./app.js?v=hostlogin1"></script></body></html>
+<script src="./config.js?v=5609d73"></script><script src="./app.js?v=players30"></script></body></html>
